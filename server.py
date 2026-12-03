@@ -237,4 +237,10 @@ def save_to_project(transcript_id: str,
 
 
 if __name__ == "__main__":
-    mcp.run()
+    # stdio by default (one process per client). MCP_TRANSPORT=streamable-http runs ONE server
+    # shared by every Claude session, on 127.0.0.1:MCP_PORT, stateless (survives restarts).
+    transport = os.environ.get("MCP_TRANSPORT", "stdio")
+    if transport != "stdio":
+        mcp.settings.port = int(os.environ.get("MCP_PORT", mcp.settings.port))
+        mcp.settings.stateless_http = True
+    mcp.run(transport=transport)

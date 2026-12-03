@@ -74,3 +74,16 @@ Los paths del repo apuntan a la máquina original — al portarlo hay que ajusta
    más chico con `TRANSCRIBER_MODEL=medium` o `small`).
 3. **Carpeta de grabaciones:** `export TRANSCRIBER_RECORDINGS_DIR=/mnt/c/Users/<tu-user>/Recordings`.
 4. **MCP + UI:** `bash setup.sh` y registra el MCP con el comando que imprime.
+
+## Modo HTTP compartido (un proceso para todas las sesiones de Claude)
+
+Registrado como stdio, cada sesión de Claude Code arranca su propia copia. Para correr **un**
+solo proceso compartido, arráncalo por HTTP y regístralo por URL:
+
+```bash
+MCP_TRANSPORT=streamable-http MCP_PORT=47403 .venv/bin/python server.py
+claude mcp add -s user --transport http transcriber http://127.0.0.1:47403/mcp
+```
+
+Escucha solo en `127.0.0.1` y no guarda sesión, así que reiniciarlo no rompe las sesiones abiertas.
+Sin `MCP_TRANSPORT` sigue en stdio, igual que antes.
